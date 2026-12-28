@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Детейлинг-студия</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link href="https://googleapis.com" rel="stylesheet">
+  
+  <script>
+    // ==========================================
+    // БЫСТРАЯ НАСТРОЙКА ПОД КЛИЕНТА (МЕНЯТЬ ТУТ)
+    // ==========================================
+    const CONFIG = {
+      studioName: "BLACK LINE DETAILING",       // Название студии с карт
+      city: "Казань",                           // Город
+      address: "ул. Чистопольская, 42",         // Адрес с карт
+      workHours: "Ежедневно с 09:00 до 21:00",  // График работы
+      phoneDisplay: "+7 (999) 123-45-67",       // Телефон для отображения
+      phoneLink: "+79991234567",                // Телефон для звонка (без пробелов)
+      whatsapp: "79991234567",                  // Номер WhatsApp (только цифры, с 7)
+      telegramUser: "username",                 // Ник в Telegram (без @)
+      accentColor: "#f59e0b",                   // Акцентный цвет (#f59e0b - золото, #ef4444 - красный, #3b82f6 - синий)
+      
+      // Настройки для отправки заявок в Telegram владельцу (можно заполнить после продажи)
+      tgBotToken: "",                           // Токен бота от @BotFather
+      tgChatId: ""                              // ID чата владельца
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-main: #0d0d0f;
+      --bg-card: #16161a;
+      --bg-card-hover: #1e1e24;
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --accent: #f59e0b;
+      --border: #27272a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Кнопки */
+    .btn {
+      display: inline-block;
+      background-color: var(--accent);
+      color: #000;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 14px 28px;
+      border-radius: 8px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s, opacity 0.2s;
+      text-align: center;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--accent);
+      color: var(--text-main);
+    }
+
+    /* Шапка */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13, 13, 15, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      color: var(--text-main);
+      text-transform: uppercase;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .header-phone {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-main);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    /* Главный экран (Hero) */
+    .hero {
+      position: relative;
+      padding: 70px 0 80px;
+      background: linear-gradient(rgba(13, 13, 15, 0.78), rgba(13, 13, 15, 0.96)),
+                  url('https://unsplash.com') center/cover no-repeat;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 20px;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      max-width: 700px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 16px;
+      max-width: 580px;
+      margin-bottom: 28px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Секции */
+    section {
+      padding: 60px 0;
+    }
+
+    .section-title {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin-bottom: 32px;
+    }
+
+    /* Преимущества */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+    }
+
+    .feature-icon {
+      font-size: 26px;
+      margin-bottom: 12px;
+    }
+
+    .feature-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .feature-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Услуги */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .service-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .service-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+    }
+
+    .service-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .service-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .service-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .price {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .btn-small {
+      padding: 9px 16px;
+      font-size: 13px;
+    }
+
+    /* Примеры работ */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .gallery-item {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      height: 220px;
+      border: 1px solid var(--border);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.88));
+      padding: 20px 14px 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Форма заявки */
+    .lead-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 24px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--accent);
+    }
+
+    .form-status {
+      margin-top: 12px;
+      font-size: 14px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    /* Контакты и футер */
+    .contacts-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+    }
+
+    .contact-item span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .contact-item strong {
+      font-size: 16px;
+    }
+
+    .messengers {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .msg-btn {
+      flex: 1;
+      padding: 11px;
+      border-radius: 8px;
+      text-align: center;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      color: #fff;
+    }
+
+    .msg-wa { background: #22c55e; }
+    .msg-tg { background: #0ea5e9; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    @media (min-width: 768px) {
+      .hero h1 { font-size: 46px; }
+      .logo { font-size: 20px; }
+      .header-phone { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Шапка -->
+  <header>
+    <div class="container header-inner">
+      <div class="logo" id="js-logo">BLACK LINE <span>DETAILING</span></div>
+      <a href="tel:+79991234567" class="header-phone" id="js-header-phone">+7 (999) 123-45-67</a>
+    </div>
+  </header>
+
+  <!-- Главный экран -->
+  <section class="hero">
+    <div class="container">
+      <div class="badge" id="js-city-badge">Детейлинг-студия • Казань</div>
+      <h1>Вернем вашему авто вид нового за 1 день с гарантией</h1>
+      <p>Профессиональная полировка, нанесение керамики, глубокая химчистка салона и оклейка антигравийной пленкой. Работаем бережно и строго по технологии.</p>
+      <div class="hero-buttons">
+        <a href="#order" class="btn">Рассчитать стоимость</a>
+        <a href="#services" class="btn btn-outline">Смотреть прайс</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Преимущества -->
+  <section>
+    <div class="container">
+      <h2 class="section-title">Почему доверяют нам</h2>
+      <p class="section-subtitle">Относимся к каждому автомобилю как к собственному</p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🛡️</div>
+          <h3>Гарантия на работы</h3>
+          <p>Фиксируем стоимость и сроки до начала работ. Даем официальную гарантию на покрытия и пленку.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🧪</div>
+          <h3>Премиальная химия</h3>
+          <p>Используем только оригинальные составы Koch Chemie, Gyeon и полиуретановые пленки премиум-класса.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📸</div>
+          <h3>Фотоотчет процесса</h3>
+          <p>Отправляем фото и видео каждого этапа работы вам в WhatsApp или Telegram.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <h3>Охраняемый бокс</h3>
+          <p>Теплое помещение с видеонаблюдением 24/7. Ваш автомобиль в полной безопасности.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- Услуги и цены -->
+  <section id="services">
+    <div class="container">
+      <h2 class="section-title">Популярные услуги</h2>
+      <p class="section-subtitle">Точная стоимость зависит от класса автомобиля и состояния ЛКП</p>
+      <div class="services-grid">
+        <div class="service-card">
+          <div>
+            <h3>Восстановительная полировка</h3>
+            <p>Удаление до 95% царапин, голограмм и матовости. Возвращаем глубокий зеркальный блеск кузову.</p>
+          </div>
+          <div class="service-footer">
+            <span class="price">от 12 000 ₽</span>
+            <button class="btn btn-small" onclick="selectService('Восстановительная полировка')">Записаться</button>
+          </div>
+        </div>
+
+        <div class="service-card">
+          <div>
+            <h3>Керамическое покрытие</h3>
+            <p>Защита кузова в 2–3 слоя. Мощный гидрофобный эффект, защита от реагентов и выгорания.</p>
+          </div>
+          <div class="service-footer">
+            <span class="price">от 15 000 ₽</span>
+            <button class="btn btn-small" onclick="selectService('Керамическое покрытие')">Записаться</button>
+          </div>
+        </div>
+
+        <div class="service-card">
+          <div>
+            <h3>Детейлинг-химчистка салона</h3>
+            <p>Бережная очистка кожи, алькантары, пластика и потолка с разбором сидений и озонацией.</p>
+          </div>
+          <div class="service-footer">
+            <span class="price">от 8 500 ₽</span>
+            <button class="btn btn-small" onclick="selectService('Детейлинг-химчистка салона')">Записаться</button>
+          </div>
+        </div>
+
+        <div class="service-card">
+          <div>
+            <h3>Оклейка зон риска пленкой</h3>
+            <p>Защита капота, бампера, фар и стоек полиуретановой пленкой от сколов и пескоструя.</p>
+          </div>
+          <div class="service-footer">
+            <span class="price">от 25 000 ₽</span>
+            <button class="btn btn-small" onclick="selectService('Оклейка зон риска пленкой')">Записаться</button>
+          </div>
+        </div>
+
+        <div class="service-card">
+          <div>
+            <h3>Предпродажная подготовка</h3>
+            <p>Комплекс работ по кузову и салону, который повышает привлекательность и цену авто при продаже.</p>
+          </div>
+          <div class="service-footer">
+            <span class="price">от 14 000 ₽</span>
+            <button class="btn btn-small" onclick="selectService('Предпродажная подготовка')">Записаться</button>
+          </div>
+        </div>
+
+        <div class="service-card">
+          <div>
+            <h3>Мойка двигателя паром</h3>
+            <p>Безопасная очистка подкапотного пространства диэлектрическими составами с консервацией.</p>
+          </div>
+          <div class="service-footer">
+            <span class="price">от 3 000 ₽</span>
+            <button class="btn btn-small" onclick="selectService('Мойка двигателя паром')">Записаться</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Примеры работ -->
+  <section>
+    <div class="container">
+      <h2 class="section-title">Примеры наших работ</h2>
+      <p class="section-subtitle">Результат, который радует каждый день</p>
+      <div class="gallery-grid">
+        <div class="gallery-item">
+          <img src="https://unsplash.com" alt="Полировка и керамика">
+          <div class="gallery-caption">Полировка кузова + 2 слоя керамики</div>
+        </div>
+        <div class="gallery-item">
+          <img src="https://unsplash.com" alt="Оклейка пленкой">
+          <div class="gallery-caption">Оклейка передней части в полиуретан</div>
+        </div>
+        <div class="gallery-item">
+          <img src="https://unsplash.com" alt="Детейлинг салона">
+          <div class="gallery-caption">Детейлинг-химчистка и защита кожи</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Форма заявки -->
+  <section id="order">
+    <div class="container">
+      <div class="lead-box">
+        <h2 class="section-title" style="text-align: center;">Рассчитать стоимость</h2>
+        <p class="section-subtitle" style="text-align: center; margin-bottom: 24px;">Оставьте заявку — перезвоним за 10 минут и назовем точную цену под ваш авто</p>
+        
+        <form id="lead-form">
+          <div class="form-group">
+            <input type="text" id="client-name" placeholder="Ваше имя" required>
+          </div>
+          <div class="form-group">
+            <input type="tel" id="client-phone" placeholder="Ваш телефон (+7...)" required>
+          </div>
+          <div class="form-group">
+            <input type="text" id="client-car" placeholder="Марка и модель авто (например, Kia K5)">
+          </div>
+          <div class="form-group">
+            <select id="client-service">
+              <option value="Консультация / Несколько услуг">Выберите услугу (необязательно)</option>
+              <option value="Восстановительная полировка">Восстановительная полировка</option>
+              <option value="Керамическое покрытие">Керамическое покрытие</option>
+              <option value="Детейлинг-химчистка салона">Детейлинг-химчистка салона</option>
+              <option value="Оклейка зон риска пленкой">Оклейка зон риска пленкой</option>
+              <option value="Предпродажная подготовка">Предпродажная подготовка</option>
+              <option value="Мойка двигателя паром">Мойка двигателя паром</option>
+            </select>
+          </div>
+          <button type="submit" class="btn" style="width: 100%;">Узнать стоимость</button>
+          <div class="form-status" id="form-status"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+  <!-- Контакты -->
+  <section id="contacts">
+    <div class="container">
+      <h2 class="section-title">Контакты и адрес</h2>
+      <p class="section-subtitle">Ждем вас в нашей студии</p>
+      
+      <div class="contacts-box">
+        <div class="contact-item">
+          <span>Адрес студии</span>
+          <strong id="js-address">г. Казань, ул. Чистопольская, 42</strong>
+          <div style="margin-top: 14px;">
+            <span>Режим работы</span>
+            <strong id="js-hours">Ежедневно с 09:00 до 21:00</strong>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <span>Телефон для записи</span>
+          <strong><a href="tel:+79991234567" id="js-contact-phone" style="color: var(--accent); text-decoration: none;">+7 (999) 123-45-67</a></strong>
+          <div class="messengers">
+            <a href="#" target="_blank" class="msg-btn msg-wa" id="js-wa-btn">WhatsApp</a>
+            <a href="#" target="_blank" class="msg-btn msg-tg" id="js-tg-btn">Telegram</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Подвал -->
+  <footer>
+    <div class="container">
+      <p>© <span id="js-year">2026</span> <span id="js-footer-name">BLACK LINE DETAILING</span>. Все права защищены.</p>
+    </div>
+  </footer>
+
+  <!-- Скрипт логики -->
+  <script>
+    // Применяем настройки из CONFIG при загрузке страницы
+    document.addEventListener('DOMContentLoaded', () => {
+      // Меняем акцентный цвет, если он изменен в конфиге
+      if (CONFIG.accentColor) {
+        document.documentElement.style.setProperty('--accent', CONFIG.accentColor);
+      }
+
+      // Заголовок вкладки браузера
+      document.title = `${CONFIG.studioName} — Детейлинг в г. ${CONFIG.city}`;
+
+      // Логотип (делаем последнее слово акцентным цветом)
+      const words = CONFIG.studioName.trim().split(' ');
+      if (words.length > 1) {
+        const lastWord = words.pop();
+        document.getElementById('js-logo').innerHTML = `${words.join(' ')} <span>${lastWord}</span>`;
+      } else {
+        document.getElementById('js-logo').textContent = CONFIG.studioName;
+      }
+
+      // Подстановка города, адреса, графика и телефонов
+      document.getElementById('js-city-badge').textContent = `Детейлинг-студия • ${CONFIG.city}`;
+      document.getElementById('js-address').textContent = `г. ${CONFIG.city}, ${CONFIG.address}`;
+      document.getElementById('js-hours').textContent = CONFIG.workHours;
+      document.getElementById('js-footer-name').textContent = CONFIG.studioName;
+      document.getElementById('js-year').textContent = new Date().getFullYear();
+
+      const headerPhone = document.getElementById('js-header-phone');
+      headerPhone.textContent = CONFIG.phoneDisplay;
+      headerPhone.href = `tel:${CONFIG.phoneLink}`;
+
+      const contactPhone = document.getElementById('js-contact-phone');
+      contactPhone.textContent = CONFIG.phoneDisplay;
+      contactPhone.href = `tel:${CONFIG.phoneLink}`;
+
+      // Кнопки мессенджеров с готовым приветственным текстом
+      const waText = encodeURIComponent(`Здравствуйте! Пишу с сайта ${CONFIG.studioName}, хочу узнать стоимость услуг.`);
+      document.getElementById('js-wa-btn').href = `https://wa.me{CONFIG.whatsapp}?text=${waText}`;
+      document.getElementById('js-tg-btn').href = `https://t.me{CONFIG.telegramUser}`;
+    });
+
+    // Выбор услуги по кнопке в карточке и плавный скролл к форме
+    function selectService(serviceName) {
+      const select = document.getElementById('client-service');
+      select.value = serviceName;
+      document.getElementById('order').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Отправка формы заявки
+    document.getElementById('lead-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const statusEl = document.getElementById('form-status');
+      const name = document.getElementById('client-name').value.trim();
+      const phone = document.getElementById('client-phone').value.trim();
+      const car = document.getElementById('client-car').value.trim() || 'Не указан';
+      const service = document.getElementById('client-service').value;
+
+      statusEl.style.color = 'var(--accent)';
+      statusEl.textContent = 'Отправка заявки...';
+
+      // Если токен бота еще не настроен (демо-режим для показа клиенту)
+      if (!CONFIG.tgBotToken || !CONFIG.tgChatId) {
+        setTimeout(() => {
+          statusEl.style.color = '#22c55e';
+          statusEl.textContent = 'Спасибо! Ваша заявка принята (демо-режим). Мы скоро свяжемся с вами.';
+          document.getElementById('lead-form').reset();
+        }, 600);
+        return;
+      }
+
+      // Реальная отправка в Telegram владельцу
+      const message = `🚗 Новая заявка с сайта ${CONFIG.studioName}!\n\n👤 Имя: ${name}\n📞 Телефон: ${phone}\n🚘 Авто: ${car}\n🛠 Услуга: ${service}`;
+      const url = `https://telegram.org{CONFIG.tgBotToken}/sendMessage`;
+
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: CONFIG.tgChatId,
+            text: message
+          })
+        });
+
+        if (response.ok) {
+          statusEl.style.color = '#22c55e';
+          statusEl.textContent = 'Заявка успешно отправлена! Мы скоро перезвоним.';
+          document.getElementById('lead-form').reset();
+        } else {
+          throw new Error('Ошибка API');
+        }
+      } catch (err) {
+        statusEl.style.color = '#ef4444';
+        statusEl.textContent = 'Ошибка отправки. Пожалуйста, позвоните нам по телефону.';
+      }
+    });
+  </script>
+</body>
+</html>
+
+
